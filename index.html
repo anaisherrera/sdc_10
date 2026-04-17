@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="" xml:lang="">
+  <head>
+    <title>Regresión lineal múltiple (RLM)</title>
+    <meta charset="utf-8" />
+    <meta name="date" content="2026-04-17" />
+    <script src="libs/header-attrs/header-attrs.js"></script>
+    <link rel="stylesheet" href="xaringan_custom/xaringan-themer.css" type="text/css" />
+  </head>
+  <body>
+    <textarea id="source">
+
+class: inverse, bottom, right
+
+
+
+
+
+
+
+
+&lt;!---
+About macros.js: permite escalar las imágenes como [:scale 50%](path to image), hay si que grabar ese archivo js en el directorio.
+.pull-left[&lt;images/Conocimiento cívico.png&gt;] 
+.pull-right[&lt;images/Conocimiento cívico_graf.png&gt;]
+
+---&gt;
+
+# _Décima Clase Social Data Science_
+## *Regresión Lineal Múltiple (RLM)*
+&lt;br&gt;
+&lt;hr&gt;
+### Docentes: Anais Herrera - Francisco Meneses
+### Ayudante: Ignacia Silva
+
+---
+## Resumiendo RLS...
+
+$$
+Y = \alpha + \beta X
+$$
+
+Donde:
+
+- `\((\alpha)\)`: intercepto (valor esperado de \(Y\) cuando \(X=0\))  
+
+- `\((\beta)\)`: pendiente o “beta” o coeficiente de regresión (cuánto cambia \(Y\) por cada unidad que aumenta \(X\))  
+
+&lt;br&gt;
+&gt; Permite estimar el valor de una variable `\(Y\)` a partir del valor conocido de otra variable (`\(X\)`)
+
+---
+## Resumiendo la interpretación de RLS...
+
+* `\(\beta_1\)` indica cuánto cambia el valor esperado de Y ante un cambio en X:
+
+Si X es numérica → cambio por una unidad
+
+* *Por cada aumento de una unidad en X, el valor esperado de Y cambia en `\(\beta_1\)` unidades, en promedio.*
+
+Si X es categórica → diferencia respecto a la categoría de referencia
+
+* 2 categorías: *En promedio, el valor esperado de Y en el grupo 1 es `\(\beta_1\)` unidades mayor/menor que en el grupo 0 (categoría de referencia).*
+
+* Más de 2 categorías: *En promedio, el valor esperado de Y en la categoría 1,2,3... es `\(\beta_1\)` unidades mayor/menor que en la categoría de referencia*
+---
+
+# Ejemplo lectura de coeficiente (numérica)
+
+.pull-left[
+
+.small[
+
+
+&lt;table style="text-align:center"&gt;&lt;tr&gt;&lt;td colspan="2" style="border-bottom: 1px solid black"&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style="text-align:left"&gt;&lt;/td&gt;&lt;td&gt;&lt;em&gt;Dependent variable:&lt;/em&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;/td&gt;&lt;td colspan="1" style="border-bottom: 1px solid black"&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;&lt;/td&gt;&lt;td&gt;Largo del Petalo&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td colspan="2" style="border-bottom: 1px solid black"&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style="text-align:left"&gt;Ancho del petalo en cm.&lt;/td&gt;&lt;td&gt;2.230&lt;sup&gt;***&lt;/sup&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;&lt;/td&gt;&lt;td&gt;(0.051)&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;Constant&lt;/td&gt;&lt;td&gt;1.084&lt;sup&gt;***&lt;/sup&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;&lt;/td&gt;&lt;td&gt;(0.073)&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td colspan="2" style="border-bottom: 1px solid black"&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style="text-align:left"&gt;Observations&lt;/td&gt;&lt;td&gt;150&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;R&lt;sup&gt;2&lt;/sup&gt;&lt;/td&gt;&lt;td&gt;0.927&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;Adjusted R&lt;sup&gt;2&lt;/sup&gt;&lt;/td&gt;&lt;td&gt;0.927&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td colspan="2" style="border-bottom: 1px solid black"&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style="text-align:left"&gt;&lt;em&gt;Note:&lt;/em&gt;&lt;/td&gt;&lt;td style="text-align:right"&gt;&lt;sup&gt;*&lt;/sup&gt;p&lt;0.1; &lt;sup&gt;**&lt;/sup&gt;p&lt;0.05; &lt;sup&gt;***&lt;/sup&gt;p&lt;0.01&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;
+
+]
+]
+
+.pull-right[
+
+
+
+&gt; Con un 99% de confianza, podemos afirmar que por cada centímetro adicional del ancho del petalo, el valor esperado del largo del petalo crece en promedio 2.23 cm
+
+]
+
+---
+
+.pull-rigth[
+
+![](index_files/figure-html/unnamed-chunk-4-1.png)&lt;!-- --&gt;
+
+
+&gt; Con un 99% de confianza, podemos afirmar que por cada centímetro adicional del ancho del petalo, el valor esperado del largo del petalo crece en promedio 2.23 cm
+
+]
+
+
+
+---
+
+
+
+# Ejemplo lectura de coeficiente (categórica)
+.pull-left[
+
+.small[
+
+
+&lt;table style="text-align:center"&gt;&lt;tr&gt;&lt;td colspan="2" style="border-bottom: 1px solid black"&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style="text-align:left"&gt;&lt;/td&gt;&lt;td&gt;&lt;em&gt;Dependent variable:&lt;/em&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;/td&gt;&lt;td colspan="1" style="border-bottom: 1px solid black"&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;&lt;/td&gt;&lt;td&gt;Largo del Petalo&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td colspan="2" style="border-bottom: 1px solid black"&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style="text-align:left"&gt;Especie de flor Versicolor (Ref. setosa)&lt;/td&gt;&lt;td&gt;2.798&lt;sup&gt;***&lt;/sup&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;&lt;/td&gt;&lt;td&gt;(0.086)&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;Especie de flor Virginica (Ref. setosa)&lt;/td&gt;&lt;td&gt;4.090&lt;sup&gt;***&lt;/sup&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;&lt;/td&gt;&lt;td&gt;(0.086)&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;Constant&lt;/td&gt;&lt;td&gt;1.462&lt;sup&gt;***&lt;/sup&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;&lt;/td&gt;&lt;td&gt;(0.061)&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td colspan="2" style="border-bottom: 1px solid black"&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style="text-align:left"&gt;Observations&lt;/td&gt;&lt;td&gt;150&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;R&lt;sup&gt;2&lt;/sup&gt;&lt;/td&gt;&lt;td&gt;0.941&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;Adjusted R&lt;sup&gt;2&lt;/sup&gt;&lt;/td&gt;&lt;td&gt;0.941&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td colspan="2" style="border-bottom: 1px solid black"&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style="text-align:left"&gt;&lt;em&gt;Note:&lt;/em&gt;&lt;/td&gt;&lt;td style="text-align:right"&gt;&lt;sup&gt;*&lt;/sup&gt;p&lt;0.1; &lt;sup&gt;**&lt;/sup&gt;p&lt;0.05; &lt;sup&gt;***&lt;/sup&gt;p&lt;0.01&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;
+
+]
+]
+
+Con un 99% de confianza podemos afirmar que en promedio el valor esperado del largo del petalo de la especie versicolor es 2.79 cm más grande que la especie setosa.
+
+O 
+
+Con un 99% de confianza podemos afirmar que, en comparación con la setosa, el largo del petalo de la especie virginica es en promedio 4 cm más grande.
+
+
+---
+
+
+![](index_files/figure-html/unnamed-chunk-6-1.png)&lt;!-- --&gt;
+
+En comparación con la setosa, el largo del petalo de la versicolor es en promedio 2.79 cm más grande, siendo esta relación significativa.
+
+En comparación con la setosa, el largo del petalo de la virginica es en promedio 4 cm más grande, siendo esta relación significativa.
+
+---
+## Resumiendo RLS...
+
+- En las últimas clases vimos **regresión lineal simple**:  
+  cómo una variable independiente puede predecir una dependiente.  
+  
+  
+$$
+Y = \alpha + \beta X + \varepsilon
+$$
+
+- Destaquemos el término del error ¿Por qué existe error? 
+  
+  
+- ¿Realmente basta con una sola variable para **explicar fenómenos sociales y/o políticos**?
+
+---
+
+# 🤔 Pregunta inicial
+
+- ¿Qué factores predicen la **participación electoral**?  
+
+Posibles respuestas de estudiantes:  
+ 
+ 1. a) 
+ 
+ 2. b) 
+ 
+ 3. c) 
+ 
+ 4. d) 
+ 
+--
+
+👉 ¿Basta con mirar solo *una* de estas variables al modelar?
+
+---
+
+# Limitaciones de RLS
+
+- Una sola variable nos da una visión **parcial**.  
+
+- Muchas veces los fenómenos sociales tienen **múltiples causas simultáneas**.  
+
+Ejemplo:  
+
+- Decir que “las personas más educadas votan más”  
+  ¿es totalmente cierto?  
+  ¿O también influye la edad, el ingreso, el contexto social?
+
+---
+
+# Conectemos con causalidad
+
+Para hablar de causalidad necesitamos:  
+1. **Coherencia temporal** (la causa ocurre antes que el efecto)  
+
+2. **Asociación estadística** (se observa relación entre las variables)  
+
+3. **No espuriedad** (que no haya una tercera variable que explique la relación)  
+
+👉 Aquí entra la **regresión múltiple**. Nos permite evaluar que no haya una tercera variable que explique la asociación 
+
+
+---
+
+# 📊 Variables confundentes
+
+- Una **variable confundente** es aquella que:  
+  - está relacionada con la variable independiente,  
+  - y también influye en la dependiente.  
+
+- Si no la incluimos, la relación principal puede ser **distorsionada**.
+
+-  Las **regresiones lineales MÚLTIPLES** nos permiten controlar el efecto de variables confundentes
+
+???
+
+* Ejemplo: El tamaño de la cancha de un colegio predice su puntaje SIMCE
+
+---
+
+# 🎯 Ejemplo
+
+- Queremos saber si **nivel educativo** predice **satisfacción con la democracia**.  
+
+ &gt; Teoría: Personas más cultas son más capaces de apreciar los beneficios de la democracia
+
+- Pero... **ingresos** también influye, ya que afecta la satisfaccción con la situación personal.  
+
+- Si no controlamos por ingresos:  
+  - Quizás asumimos que es el conocimiento y no el bienestar lo que explica la relación. 
+
+
+---
+
+### Dato Fake: Satisfacción con la democracia (desaparece efecto de Ed.)
+
+.small[
+
+
+&lt;table style="text-align:center"&gt;&lt;tr&gt;&lt;td colspan="3" style="border-bottom: 1px solid black"&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style="text-align:left"&gt;&lt;/td&gt;&lt;td colspan="2"&gt;&lt;em&gt;Dependent variable:&lt;/em&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;/td&gt;&lt;td colspan="2" style="border-bottom: 1px solid black"&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;&lt;/td&gt;&lt;td colspan="2"&gt;satisfaccion&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;&lt;/td&gt;&lt;td&gt;(1)&lt;/td&gt;&lt;td&gt;(2)&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td colspan="3" style="border-bottom: 1px solid black"&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style="text-align:left"&gt;educacion&lt;/td&gt;&lt;td&gt;1.963&lt;sup&gt;***&lt;/sup&gt;&lt;/td&gt;&lt;td&gt;-0.0001&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;&lt;/td&gt;&lt;td&gt;(0.054)&lt;/td&gt;&lt;td&gt;(0.016)&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;ingresos&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;0.010&lt;sup&gt;***&lt;/sup&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;(0.0001)&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;Constant&lt;/td&gt;&lt;td&gt;6.604&lt;sup&gt;***&lt;/sup&gt;&lt;/td&gt;&lt;td&gt;2.927&lt;sup&gt;***&lt;/sup&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;&lt;/td&gt;&lt;td&gt;(0.666)&lt;/td&gt;&lt;td&gt;(0.134)&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td colspan="3" style="border-bottom: 1px solid black"&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style="text-align:left"&gt;Observations&lt;/td&gt;&lt;td&gt;1,000&lt;/td&gt;&lt;td&gt;1,000&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;R&lt;sup&gt;2&lt;/sup&gt;&lt;/td&gt;&lt;td&gt;0.573&lt;/td&gt;&lt;td&gt;0.983&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;Adjusted R&lt;sup&gt;2&lt;/sup&gt;&lt;/td&gt;&lt;td&gt;0.572&lt;/td&gt;&lt;td&gt;0.983&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td colspan="3" style="border-bottom: 1px solid black"&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style="text-align:left"&gt;&lt;em&gt;Note:&lt;/em&gt;&lt;/td&gt;&lt;td colspan="2" style="text-align:right"&gt;&lt;sup&gt;*&lt;/sup&gt;p&lt;0.1; &lt;sup&gt;**&lt;/sup&gt;p&lt;0.05; &lt;sup&gt;***&lt;/sup&gt;p&lt;0.01&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;
+
+]
+
+---
+### Ejemplo real (ELSOC)
+
+.small[ 
+
+&lt;table style="text-align:center"&gt;&lt;tr&gt;&lt;td colspan="3" style="border-bottom: 1px solid black"&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style="text-align:left"&gt;&lt;/td&gt;&lt;td colspan="2"&gt;&lt;em&gt;Dependent variable:&lt;/em&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;/td&gt;&lt;td colspan="2" style="border-bottom: 1px solid black"&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;&lt;/td&gt;&lt;td colspan="2"&gt;Satisfacción con la democracia&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;&lt;/td&gt;&lt;td&gt;(1)&lt;/td&gt;&lt;td&gt;(2)&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td colspan="3" style="border-bottom: 1px solid black"&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style="text-align:left"&gt;Nivel educacional&lt;/td&gt;&lt;td&gt;0.039&lt;sup&gt;***&lt;/sup&gt;&lt;/td&gt;&lt;td&gt;0.026&lt;sup&gt;**&lt;/sup&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;&lt;/td&gt;&lt;td&gt;(0.011)&lt;/td&gt;&lt;td&gt;(0.011)&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;Ingresos&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;0.134&lt;sup&gt;***&lt;/sup&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;(0.043)&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;Constant&lt;/td&gt;&lt;td&gt;1.834&lt;sup&gt;***&lt;/sup&gt;&lt;/td&gt;&lt;td&gt;1.840&lt;sup&gt;***&lt;/sup&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;&lt;/td&gt;&lt;td&gt;(0.065)&lt;/td&gt;&lt;td&gt;(0.064)&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td colspan="3" style="border-bottom: 1px solid black"&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style="text-align:left"&gt;Observations&lt;/td&gt;&lt;td&gt;2,249&lt;/td&gt;&lt;td&gt;2,249&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;R&lt;sup&gt;2&lt;/sup&gt;&lt;/td&gt;&lt;td&gt;0.006&lt;/td&gt;&lt;td&gt;0.010&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;Adjusted R&lt;sup&gt;2&lt;/sup&gt;&lt;/td&gt;&lt;td&gt;0.006&lt;/td&gt;&lt;td&gt;0.009&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td colspan="3" style="border-bottom: 1px solid black"&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style="text-align:left"&gt;&lt;em&gt;Note:&lt;/em&gt;&lt;/td&gt;&lt;td colspan="2" style="text-align:right"&gt;&lt;sup&gt;*&lt;/sup&gt;p&lt;0.1; &lt;sup&gt;**&lt;/sup&gt;p&lt;0.05; &lt;sup&gt;***&lt;/sup&gt;p&lt;0.01&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;
+
+]
+
+---
+
+# Discusión en aula
+
+- ¿Qué variables creen que pueden confundir la relación entre: 
+
+  1. **Sexo e ingreso**  
+
+  2. **Gasto social y satisfacción con el gobierno**  
+
+  3. **Redes sociales y polarización política**
+
+👉 Compartan ejemplos y posibles “terceras variables”.
+
+---
+
+# 📚 Control estadístico
+
+- La **regresión múltiple** permite controlar estadísticamente. 
+
+  - Control estadístico = Comparar grupos *manteniendo constantes* otras variables.  
+
+- Los economistas lo llaman _"ceteris paribus"_
+
+Ejemplo:  
+- Comparar personas con el mismo nivel de edad e ingreso,  
+  para ver qué efecto tiene la educación sobre el voto.  
+
+---
+
+## 🔍 Control estadístico: el Diagrama de Venn
+
+.center[ 
+![](images/Venn.png)
+]
+- La variable dependiente (Y) está influida por X1 y X2.  
+- Parte de la varianza es compartida.  
+- La regresión múltiple permite “separar” esas influencias.  
+
+---
+
+# Parcialización
+
+&gt; Esto lo hace el software, no nosotros. 
+
+- Paso 1: quitamos el efecto de X2 sobre X1
+
+$$
+X_1 = \alpha + \beta X_2 + \varepsilon
+$$
+  
+- Paso 2: observamos lo que queda de X1 (el `\(\varepsilon\)`) que no es explicado por X2
+- Paso 3: vemos el efecto de X1 parcializado sobre Y. 
+
+👉 Así “limpiamos” el efecto de una variable para medir la otra.
+
+
+---
+### Ejemplo real (CASEN)
+
+.small[ 
+
+&lt;table style="text-align:center"&gt;&lt;tr&gt;&lt;td colspan="3" style="border-bottom: 1px solid black"&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style="text-align:left"&gt;&lt;/td&gt;&lt;td colspan="2"&gt;&lt;em&gt;Dependent variable:&lt;/em&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;/td&gt;&lt;td colspan="2" style="border-bottom: 1px solid black"&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;&lt;/td&gt;&lt;td colspan="2"&gt;Ingreso autónomo&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;&lt;/td&gt;&lt;td&gt;(1)&lt;/td&gt;&lt;td&gt;(2)&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td colspan="3" style="border-bottom: 1px solid black"&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style="text-align:left"&gt;Sexo (Ref. Hombre)&lt;/td&gt;&lt;td&gt;-167,518.900&lt;sup&gt;***&lt;/sup&gt;&lt;/td&gt;&lt;td&gt;-187,288.300&lt;sup&gt;***&lt;/sup&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;&lt;/td&gt;&lt;td&gt;(5,031.998)&lt;/td&gt;&lt;td&gt;(4,858.279)&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;Años de escolaridad&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;60,406.380&lt;sup&gt;***&lt;/sup&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;(559.522)&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;Constant&lt;/td&gt;&lt;td&gt;731,852.900&lt;sup&gt;***&lt;/sup&gt;&lt;/td&gt;&lt;td&gt;96,335.960&lt;sup&gt;***&lt;/sup&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;&lt;/td&gt;&lt;td&gt;(7,807.723)&lt;/td&gt;&lt;td&gt;(9,595.887)&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td colspan="3" style="border-bottom: 1px solid black"&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style="text-align:left"&gt;Observations&lt;/td&gt;&lt;td&gt;115,244&lt;/td&gt;&lt;td&gt;113,385&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;R&lt;sup&gt;2&lt;/sup&gt;&lt;/td&gt;&lt;td&gt;0.010&lt;/td&gt;&lt;td&gt;0.102&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td style="text-align:left"&gt;Adjusted R&lt;sup&gt;2&lt;/sup&gt;&lt;/td&gt;&lt;td&gt;0.010&lt;/td&gt;&lt;td&gt;0.102&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td colspan="3" style="border-bottom: 1px solid black"&gt;&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style="text-align:left"&gt;&lt;em&gt;Note:&lt;/em&gt;&lt;/td&gt;&lt;td colspan="2" style="text-align:right"&gt;&lt;sup&gt;*&lt;/sup&gt;p&lt;0.1; &lt;sup&gt;**&lt;/sup&gt;p&lt;0.05; &lt;sup&gt;***&lt;/sup&gt;p&lt;0.01&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;
+
+]
+
+---
+#### Resultados regresión: Ingresos autónomos
+
+**Modelo (1):**
+- Variable dependiente: *ingresos autónomos*  
+- Sexo: ser mujer implica en promedio **-167 mil pesos** (p&lt;0.01)  
+- Capacidad explicativa muy baja (**R² = 0.01**)  
+
+**Modelo (2):**
+- Incluye *años de escolaridad*  
+- Sexo: brecha se mantiene, **-187 mil pesos** (p&lt;0.01)  
+- Escolaridad: por cada año adicional, el ingreso promedio aumenta en **60 mil pesos** (p&lt;0.01)  
+- Mejor ajuste (**R² = 0.102**)  
+
+**Conclusión:**  
+- Existe una brecha de ingresos autónomos por sexo.  
+- La escolaridad se asocia positivamente con ingresos.  
+- Aún controlando por escolaridad, **se mantiene el efecto del sexo y aumenta**.
+- A igual nivel educativo, las mujeres ganan en promedio $187 mil pesos menos
+
+
+---
+
+# Pregunta para discusión
+
+&gt; “Si alguien les dice que cierto estudio encontró un efecto fuerte de X sobre Y,  
+¿qué preguntarían antes de creerlo?”
+
+--
+
+&lt;br&gt;
+👉 Posibles respuestas:  
+- ¿Qué variables se controlaron?  
+- ¿No será que otra variable está explicando esa relación?  
+
+
+---
+
+# 📊 Lectura de coeficientes en RLM
+
+- **β0 (intercepto):** valor esperado de Y cuando todas las X son 0.  
+
+- **β1, β2, β3…:** 
+
+  + **X numérica**: β1 indica cambio en el valor esperado de Y ante un aumento de una unidad en X, manteniendo constantes las demás variables. 
+  + **X categórica**: β1 indica la diferencia en el valor esperado de Y entre la categoría 1 y la categoría de referencia, manteniendo constantes las demás variables.
+
+- **R²:** proporción de la varianza total de Y explicada por el conjunto de variables X.  
+
+???
+
+Al ingresar un regresor dicotómico en regresión simple lo que se obtiene es una estimación de la diferencia de promedios de ambas categorías en relación a la variable dependiente -en regresión múltiple esta diferencia se ajusta o controla por la presencia de otras variables
+
+---
+
+# 🧩 Conexión con regresión simple
+
+- En la clase anterior, cada β era el efecto “total” de una sola X.  
+
+- En múltiple, cada β es un **efecto parcial** (controlando las demás, es decir, despejando el efecto de cada variable X que es compartido con otras).  
+
+👉 Esto responde a la crítica:  
+“Ese efecto en realidad se debe a otra variable que omitiste”.
+
+
+---
+
+# 📌 Cierre conceptual
+
+- La regresión múltiple nos permite:  
+
+  1. Mejorar la **predicción** de fenómenos complejos.  
+
+  2. Avanzar en la discusión sobre **causalidad**.  
+
+  3. Evitar conclusiones **espurias**.  
+
+- Pero:  
+  👉 Siempre depende de nuestras decisiones teóricas y de qué variables incluimos.
+
+---
+
+# ✍️ Reflexión final
+
+- ¿Qué pasa si omitimos variables clave?  
+
+- ¿Qué pasa si incluimos demasiadas?  
+
+- ¿Cómo elegimos qué variables incorporar en un modelo?  
+    </textarea>
+<style data-target="print-only">@media screen {.remark-slide-container{display:block;}.remark-slide-scaler{box-shadow:none;}}</style>
+<script src="https://remarkjs.com/downloads/remark-latest.min.js"></script>
+<script src="xaringan_custom/macros.js"></script>
+<script>var slideshow = remark.create({
+  "highlightStyle": "github",
+  "highlightLines": true,
+  "countIncrementalSlides": false
+});
+if (window.HTMLWidgets) slideshow.on('afterShowSlide', function (slide) {
+  window.dispatchEvent(new Event('resize'));
+});
+(function(d) {
+  var s = d.createElement("style"), r = d.querySelector(".remark-slide-scaler");
+  if (!r) return;
+  s.type = "text/css"; s.innerHTML = "@page {size: " + r.style.width + " " + r.style.height +"; }";
+  d.head.appendChild(s);
+})(document);
+
+(function(d) {
+  var el = d.getElementsByClassName("remark-slides-area");
+  if (!el) return;
+  var slide, slides = slideshow.getSlides(), els = el[0].children;
+  for (var i = 1; i < slides.length; i++) {
+    slide = slides[i];
+    if (slide.properties.continued === "true" || slide.properties.count === "false") {
+      els[i - 1].className += ' has-continuation';
+    }
+  }
+  var s = d.createElement("style");
+  s.type = "text/css"; s.innerHTML = "@media print { .has-continuation { display: none; } }";
+  d.head.appendChild(s);
+})(document);
+// delete the temporary CSS (for displaying all slides initially) when the user
+// starts to view slides
+(function() {
+  var deleted = false;
+  slideshow.on('beforeShowSlide', function(slide) {
+    if (deleted) return;
+    var sheets = document.styleSheets, node;
+    for (var i = 0; i < sheets.length; i++) {
+      node = sheets[i].ownerNode;
+      if (node.dataset["target"] !== "print-only") continue;
+      node.parentNode.removeChild(node);
+    }
+    deleted = true;
+  });
+})();
+// add `data-at-shortcutkeys` attribute to <body> to resolve conflicts with JAWS
+// screen reader (see PR #262)
+(function(d) {
+  let res = {};
+  d.querySelectorAll('.remark-help-content table tr').forEach(tr => {
+    const t = tr.querySelector('td:nth-child(2)').innerText;
+    tr.querySelectorAll('td:first-child .key').forEach(key => {
+      const k = key.innerText;
+      if (/^[a-z]$/.test(k)) res[k] = t;  // must be a single letter (key)
+    });
+  });
+  d.body.setAttribute('data-at-shortcutkeys', JSON.stringify(res));
+})(document);
+(function() {
+  "use strict"
+  // Replace <script> tags in slides area to make them executable
+  var scripts = document.querySelectorAll(
+    '.remark-slides-area .remark-slide-container script'
+  );
+  if (!scripts.length) return;
+  for (var i = 0; i < scripts.length; i++) {
+    var s = document.createElement('script');
+    var code = document.createTextNode(scripts[i].textContent);
+    s.appendChild(code);
+    var scriptAttrs = scripts[i].attributes;
+    for (var j = 0; j < scriptAttrs.length; j++) {
+      s.setAttribute(scriptAttrs[j].name, scriptAttrs[j].value);
+    }
+    scripts[i].parentElement.replaceChild(s, scripts[i]);
+  }
+})();
+(function() {
+  var links = document.getElementsByTagName('a');
+  for (var i = 0; i < links.length; i++) {
+    if (/^(https?:)?\/\//.test(links[i].getAttribute('href'))) {
+      links[i].target = '_blank';
+    }
+  }
+})();
+// adds .remark-code-has-line-highlighted class to <pre> parent elements
+// of code chunks containing highlighted lines with class .remark-code-line-highlighted
+(function(d) {
+  const hlines = d.querySelectorAll('.remark-code-line-highlighted');
+  const preParents = [];
+  const findPreParent = function(line, p = 0) {
+    if (p > 1) return null; // traverse up no further than grandparent
+    const el = line.parentElement;
+    return el.tagName === "PRE" ? el : findPreParent(el, ++p);
+  };
+
+  for (let line of hlines) {
+    let pre = findPreParent(line);
+    if (pre && !preParents.includes(pre)) preParents.push(pre);
+  }
+  preParents.forEach(p => p.classList.add("remark-code-has-line-highlighted"));
+})(document);</script>
+
+<script>
+slideshow._releaseMath = function(el) {
+  var i, text, code, codes = el.getElementsByTagName('code');
+  for (i = 0; i < codes.length;) {
+    code = codes[i];
+    if (code.parentNode.tagName !== 'PRE' && code.childElementCount === 0) {
+      text = code.textContent;
+      if (/^\\\((.|\s)+\\\)$/.test(text) || /^\\\[(.|\s)+\\\]$/.test(text) ||
+          /^\$\$(.|\s)+\$\$$/.test(text) ||
+          /^\\begin\{([^}]+)\}(.|\s)+\\end\{[^}]+\}$/.test(text)) {
+        code.outerHTML = code.innerHTML;  // remove <code></code>
+        continue;
+      }
+    }
+    i++;
+  }
+};
+slideshow._releaseMath(document);
+</script>
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+(function () {
+  var script = document.createElement('script');
+  script.type = 'text/javascript';
+  script.src  = 'https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-MML-AM_CHTML';
+  if (location.protocol !== 'file:' && /^https?:/.test(script.src))
+    script.src  = script.src.replace(/^https?:/, '');
+  document.getElementsByTagName('head')[0].appendChild(script);
+})();
+</script>
+  </body>
+</html>

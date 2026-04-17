@@ -1,0 +1,543 @@
+---
+title: "Regresión lineal múltiple (RLM)"
+subtitle: "Clase de Social Data Science"
+date: "`r Sys.Date()`"
+output:
+  xaringan::moon_reader:
+    css: ["xaringan_custom/xaringan-themer.css"]
+    lib_dir: libs
+    nature:
+      highlightStyle: github
+      highlightLines: true
+      countIncrementalSlides: false
+      beforeInit: "xaringan_custom/macros.js"
+    number_sections: true
+    seal: false
+---
+class: inverse, bottom, right
+
+```{r, include=FALSE,echo=FALSE,results='hide'}
+#install.packages("pagedown")
+#pagedown::chrome_print("cuarta_catedra.html",output="cuarta_catedra.pdf")
+```
+
+
+```{r setup, include=FALSE, cache = FALSE}
+
+library(dplyr)
+require("knitr")
+options(htmltools.dir.version = FALSE)
+pacman::p_load(RefManageR)
+knitr::opts_chunk$set(
+  echo = FALSE,   # oculta el código
+  message = FALSE, 
+  warning = FALSE
+)
+```
+
+```{r eval=FALSE, echo=FALSE}
+# Correr esta línea para ejecutar
+rmarkdown::render('xaringan::moon_reader')
+```
+
+<!---
+About macros.js: permite escalar las imágenes como [:scale 50%](path to image), hay si que grabar ese archivo js en el directorio.
+.pull-left[<images/Conocimiento cívico.png>] 
+.pull-right[<images/Conocimiento cívico_graf.png>]
+
+--->
+
+# _Décima Clase Social Data Science_
+## *Regresión Lineal Múltiple (RLM)*
+<br>
+<hr>
+### Docentes: Anais Herrera - Francisco Meneses
+### Ayudante: Ignacia Silva
+
+---
+## Resumiendo RLS...
+
+$$
+Y = \alpha + \beta X
+$$
+
+Donde:
+
+- $(\alpha)$: intercepto (valor esperado de \(Y\) cuando \(X=0\))  
+
+- $(\beta)$: pendiente o “beta” o coeficiente de regresión (cuánto cambia \(Y\) por cada unidad que aumenta \(X\))  
+
+<br>
+> Permite estimar el valor de una variable $Y$ a partir del valor conocido de otra variable ($X$)
+
+---
+## Resumiendo la interpretación de RLS...
+
+* $\beta_1$ indica cuánto cambia el valor esperado de Y ante un cambio en X:
+
+Si X es numérica → cambio por una unidad
+
+* *Por cada aumento de una unidad en X, el valor esperado de Y cambia en $\beta_1$ unidades, en promedio.*
+
+Si X es categórica → diferencia respecto a la categoría de referencia
+
+* 2 categorías: *En promedio, el valor esperado de Y en el grupo 1 es $\beta_1$ unidades mayor/menor que en el grupo 0 (categoría de referencia).*
+
+* Más de 2 categorías: *En promedio, el valor esperado de Y en la categoría 1,2,3... es $\beta_1$ unidades mayor/menor que en la categoría de referencia*
+---
+
+# Ejemplo lectura de coeficiente (numérica)
+
+.pull-left[
+
+.small[
+
+```{r echo=FALSE, message=FALSE, warning=FALSE, results='asis'}
+model_ejample = lm(Petal.Length ~ Petal.Width, data = iris)
+
+model_ejample %>% stargazer::stargazer(type = "html", omit.stat = c("f", "ser"),
+  
+  dep.var.labels = "Largo del Petalo",
+  
+  covariate.labels = c(
+    "Ancho del petalo en cm."           
+  )
+)
+```
+
+]
+]
+
+.pull-right[
+
+
+
+> Con un 99% de confianza, podemos afirmar que por cada centímetro adicional del ancho del petalo, el valor esperado del largo del petalo crece en promedio 2.23 cm
+
+]
+
+---
+
+.pull-rigth[
+
+```{r echo=FALSE, message=FALSE, warning=FALSE}
+
+sjPlot::plot_model(model_ejample, type ="slope")
+```
+
+
+> Con un 99% de confianza, podemos afirmar que por cada centímetro adicional del ancho del petalo, el valor esperado del largo del petalo crece en promedio 2.23 cm
+
+]
+
+
+
+---
+
+
+
+# Ejemplo lectura de coeficiente (categórica)
+.pull-left[
+
+.small[
+
+```{r echo=FALSE, message=FALSE, warning=FALSE ,  results='asis'}
+model_ejample = lm(Petal.Length ~  Species
+, data = iris)
+
+model_ejample %>% stargazer::stargazer(type = "html", omit.stat = c("f", "ser")
+                                       ,
+
+  dep.var.labels = "Largo del Petalo",
+
+  covariate.labels = c(
+    "Especie de flor Versicolor (Ref. setosa)",
+    "Especie de flor Virginica (Ref. setosa)"
+  )
+  )
+```
+
+]
+]
+
+Con un 99% de confianza podemos afirmar que en promedio el valor esperado del largo del petalo de la especie versicolor es 2.79 cm más grande que la especie setosa.
+
+O 
+
+Con un 99% de confianza podemos afirmar que, en comparación con la setosa, el largo del petalo de la especie virginica es en promedio 4 cm más grande.
+
+
+---
+
+
+```{r echo=FALSE, message=FALSE, warning=FALSE}
+
+library(ggplot2)
+
+# medias ajustadas + IC a partir del modelo
+library(emmeans)
+emm <- emmeans(model_ejample, ~ Species)
+
+# pasar a data.frame
+emm_df <- as.data.frame(emm)
+
+# gráfico
+ggplot(emm_df, aes(x = Species, y = emmean)) +
+  geom_point(size = 3) +
+  geom_errorbar(aes(ymin = lower.CL, ymax = upper.CL), width = 0.2) +
+  ylab("Largo del Petalo (media ajustada)") +
+  xlab("Species") +
+  theme_minimal()
+
+```
+
+En comparación con la setosa, el largo del petalo de la versicolor es en promedio 2.79 cm más grande, siendo esta relación significativa.
+
+En comparación con la setosa, el largo del petalo de la virginica es en promedio 4 cm más grande, siendo esta relación significativa.
+
+---
+## Resumiendo RLS...
+
+- En las últimas clases vimos **regresión lineal simple**:  
+  cómo una variable independiente puede predecir una dependiente.  
+  
+  
+$$
+Y = \alpha + \beta X + \varepsilon
+$$
+
+- Destaquemos el término del error ¿Por qué existe error? 
+  
+  
+- ¿Realmente basta con una sola variable para **explicar fenómenos sociales y/o políticos**?
+
+---
+
+# 🤔 Pregunta inicial
+
+- ¿Qué factores predicen la **participación electoral**?  
+
+Posibles respuestas de estudiantes:  
+ 
+ 1. a) 
+ 
+ 2. b) 
+ 
+ 3. c) 
+ 
+ 4. d) 
+ 
+--
+
+👉 ¿Basta con mirar solo *una* de estas variables al modelar?
+
+---
+
+# Limitaciones de RLS
+
+- Una sola variable nos da una visión **parcial**.  
+
+- Muchas veces los fenómenos sociales tienen **múltiples causas simultáneas**.  
+
+Ejemplo:  
+
+- Decir que “las personas más educadas votan más”  
+  ¿es totalmente cierto?  
+  ¿O también influye la edad, el ingreso, el contexto social?
+
+---
+
+# Conectemos con causalidad
+
+Para hablar de causalidad necesitamos:  
+1. **Coherencia temporal** (la causa ocurre antes que el efecto)  
+
+2. **Asociación estadística** (se observa relación entre las variables)  
+
+3. **No espuriedad** (que no haya una tercera variable que explique la relación)  
+
+👉 Aquí entra la **regresión múltiple**. Nos permite evaluar que no haya una tercera variable que explique la asociación 
+
+
+---
+
+# 📊 Variables confundentes
+
+- Una **variable confundente** es aquella que:  
+  - está relacionada con la variable independiente,  
+  - y también influye en la dependiente.  
+
+- Si no la incluimos, la relación principal puede ser **distorsionada**.
+
+-  Las **regresiones lineales MÚLTIPLES** nos permiten controlar el efecto de variables confundentes
+
+???
+
+* Ejemplo: El tamaño de la cancha de un colegio predice su puntaje SIMCE
+
+---
+
+# 🎯 Ejemplo
+
+- Queremos saber si **nivel educativo** predice **satisfacción con la democracia**.  
+
+ > Teoría: Personas más cultas son más capaces de apreciar los beneficios de la democracia
+
+- Pero... **ingresos** también influye, ya que afecta la satisfaccción con la situación personal.  
+
+- Si no controlamos por ingresos:  
+  - Quizás asumimos que es el conocimiento y no el bienestar lo que explica la relación. 
+
+
+---
+
+### Dato Fake: Satisfacción con la democracia (desaparece efecto de Ed.)
+
+.small[
+
+```{r echo=FALSE, message=FALSE, warning=FALSE, results='asis'}
+
+set.seed(2624)
+
+n <- 1000
+
+# Educación (años de estudio)
+educacion <- rnorm(n, mean = 12, sd = 3)
+
+# Ingresos: dependen fuertemente de educación
+ingresos <- 300 + 200*educacion + rnorm(n, 0, 500)
+
+# Satisfacción con democracia (escala 1-10), SOLO depende de ingresos
+satisfaccion <- 3 + 
+                0.01*ingresos +  # solo ingreso afecta
+                rnorm(n, 0, 1)
+
+# Data frame
+datos <- data.frame(educacion, ingresos, satisfaccion)
+
+# Modelo 1: solo educación
+modelo1 <- lm(satisfaccion ~ educacion, data = datos)
+
+# Modelo 2: educación + ingresos
+modelo2 <- lm(satisfaccion ~ educacion + ingresos, data = datos)
+# Resultados
+
+stargazer::stargazer(modelo1,modelo2, type="html", omit.stat = c("f", "ser"))
+
+```
+
+]
+
+---
+### Ejemplo real (ELSOC)
+
+.small[ 
+```{r echo=FALSE, message=FALSE, warning=FALSE, results='asis'}
+# library(haven)
+# ELSOC_Long_2016_2023 <- read_dta("input/ELSOC_Long_2016_2023.dta")
+# 
+# #ELSOC_Long_2016_2023 %>% sample_n(1000) %>% summarytools::dfSummary() %>% summarytools::view()
+# 
+# ELSOC_Long_2016_2023[ELSOC_Long_2016_2023 == -999 | ELSOC_Long_2016_2023 == -888] <- NA
+# 
+# 
+# ELSOC_Long_2016_2023 = ELSOC_Long_2016_2023 %>% filter(!duplicated(idencuesta)) %>% select( 
+#   m01,
+#   m13,
+#   c01
+#   ) %>% na.omit()
+
+#ELSOC_Long_2016_2023 %>% haven::write_sav("input/ELSOC_Long_2016_2023_mini.sav")
+
+library(haven)
+ELSOC_Long_2016_2023_mini <- read_sav("input/ELSOC_Long_2016_2023_mini.sav")
+
+ELSOC_Long_2016_2023_mini$m13 = ELSOC_Long_2016_2023_mini$m13/1000000  
+
+modelo1 = lm( c01 ~ m01,  data  =  ELSOC_Long_2016_2023_mini)
+modelo2 = lm( c01 ~ m01 + m13,  data  =  ELSOC_Long_2016_2023_mini)
+
+stargazer::stargazer(list(modelo1,modelo2), type="html", omit.stat = c("f", "ser"),
+  
+  dep.var.labels = "Satisfacción con la democracia",
+  
+  covariate.labels = c(
+    "Nivel educacional",  # m01
+    "Ingresos"            # m13
+  )
+)
+```
+
+]
+
+---
+
+# Discusión en aula
+
+- ¿Qué variables creen que pueden confundir la relación entre: 
+
+  1. **Sexo e ingreso**  
+
+  2. **Gasto social y satisfacción con el gobierno**  
+
+  3. **Redes sociales y polarización política**
+
+👉 Compartan ejemplos y posibles “terceras variables”.
+
+---
+
+# 📚 Control estadístico
+
+- La **regresión múltiple** permite controlar estadísticamente. 
+
+  - Control estadístico = Comparar grupos *manteniendo constantes* otras variables.  
+
+- Los economistas lo llaman _"ceteris paribus"_
+
+Ejemplo:  
+- Comparar personas con el mismo nivel de edad e ingreso,  
+  para ver qué efecto tiene la educación sobre el voto.  
+
+---
+
+## 🔍 Control estadístico: el Diagrama de Venn
+
+.center[ 
+![](images/Venn.png)
+]
+- La variable dependiente (Y) está influida por X1 y X2.  
+- Parte de la varianza es compartida.  
+- La regresión múltiple permite “separar” esas influencias.  
+
+---
+
+# Parcialización
+
+> Esto lo hace el software, no nosotros. 
+
+- Paso 1: quitamos el efecto de X2 sobre X1
+
+$$
+X_1 = \alpha + \beta X_2 + \varepsilon
+$$
+  
+- Paso 2: observamos lo que queda de X1 (el $\varepsilon$) que no es explicado por X2
+- Paso 3: vemos el efecto de X1 parcializado sobre Y. 
+
+👉 Así “limpiamos” el efecto de una variable para medir la otra.
+
+
+---
+### Ejemplo real (CASEN)
+
+.small[ 
+```{r echo=FALSE, message=FALSE, warning=FALSE, results='asis'}
+
+library(haven)
+Casen_2017 <- read_dta("input/Casen 2017.dta")
+
+modelo1 = lm( yaut ~ sexo, data  =  Casen_2017)
+modelo2 = lm( yaut ~  sexo + esc, data  =  Casen_2017)
+
+stargazer::stargazer(list(modelo1,modelo2), type="html", omit.stat = c("f", "ser"),
+  
+  dep.var.labels = "Ingreso autónomo",
+  
+  covariate.labels = c(
+    "Sexo (Ref. Hombre)", 
+    "Años de escolaridad"           
+  )
+)
+```
+
+]
+
+---
+#### Resultados regresión: Ingresos autónomos
+
+**Modelo (1):**
+- Variable dependiente: *ingresos autónomos*  
+- Sexo: ser mujer implica en promedio **-167 mil pesos** (p<0.01)  
+- Capacidad explicativa muy baja (**R² = 0.01**)  
+
+**Modelo (2):**
+- Incluye *años de escolaridad*  
+- Sexo: brecha se mantiene, **-187 mil pesos** (p<0.01)  
+- Escolaridad: por cada año adicional, el ingreso promedio aumenta en **60 mil pesos** (p<0.01)  
+- Mejor ajuste (**R² = 0.102**)  
+
+**Conclusión:**  
+- Existe una brecha de ingresos autónomos por sexo.  
+- La escolaridad se asocia positivamente con ingresos.  
+- Aún controlando por escolaridad, **se mantiene el efecto del sexo y aumenta**.
+- A igual nivel educativo, las mujeres ganan en promedio $187 mil pesos menos
+
+
+---
+
+# Pregunta para discusión
+
+> “Si alguien les dice que cierto estudio encontró un efecto fuerte de X sobre Y,  
+¿qué preguntarían antes de creerlo?”
+
+--
+
+<br>
+👉 Posibles respuestas:  
+- ¿Qué variables se controlaron?  
+- ¿No será que otra variable está explicando esa relación?  
+
+
+---
+
+# 📊 Lectura de coeficientes en RLM
+
+- **β0 (intercepto):** valor esperado de Y cuando todas las X son 0.  
+
+- **β1, β2, β3…:** 
+
+  + **X numérica**: β1 indica cambio en el valor esperado de Y ante un aumento de una unidad en X, manteniendo constantes las demás variables. 
+  + **X categórica**: β1 indica la diferencia en el valor esperado de Y entre la categoría 1 y la categoría de referencia, manteniendo constantes las demás variables.
+
+- **R²:** proporción de la varianza total de Y explicada por el conjunto de variables X.  
+
+???
+
+Al ingresar un regresor dicotómico en regresión simple lo que se obtiene es una estimación de la diferencia de promedios de ambas categorías en relación a la variable dependiente -en regresión múltiple esta diferencia se ajusta o controla por la presencia de otras variables
+
+---
+
+# 🧩 Conexión con regresión simple
+
+- En la clase anterior, cada β era el efecto “total” de una sola X.  
+
+- En múltiple, cada β es un **efecto parcial** (controlando las demás, es decir, despejando el efecto de cada variable X que es compartido con otras).  
+
+👉 Esto responde a la crítica:  
+“Ese efecto en realidad se debe a otra variable que omitiste”.
+
+
+---
+
+# 📌 Cierre conceptual
+
+- La regresión múltiple nos permite:  
+
+  1. Mejorar la **predicción** de fenómenos complejos.  
+
+  2. Avanzar en la discusión sobre **causalidad**.  
+
+  3. Evitar conclusiones **espurias**.  
+
+- Pero:  
+  👉 Siempre depende de nuestras decisiones teóricas y de qué variables incluimos.
+
+---
+
+# ✍️ Reflexión final
+
+- ¿Qué pasa si omitimos variables clave?  
+
+- ¿Qué pasa si incluimos demasiadas?  
+
+- ¿Cómo elegimos qué variables incorporar en un modelo?  
